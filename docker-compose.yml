@@ -1,0 +1,18 @@
+# Requires .env (bash scripts/setup.sh, or copy .env.example and set ADMIN_TOKEN).
+# Ports are bound to localhost only; put a TLS reverse proxy in front before exposing them.
+services:
+  backend:
+    build: { context: ., dockerfile: infrastructure/docker/backend.Dockerfile }
+    env_file: .env
+    environment:
+      DATABASE_URL: sqlite:////data/faultlens.db
+    volumes: ["faultlens-data:/data"]
+    ports: ["127.0.0.1:8000:8000"]
+    restart: unless-stopped
+  frontend:
+    build: { context: ., dockerfile: infrastructure/docker/frontend.Dockerfile }
+    depends_on: [backend]
+    ports: ["127.0.0.1:8080:80"]
+    restart: unless-stopped
+volumes:
+  faultlens-data:
